@@ -28,6 +28,7 @@ public class Locker {
     public Package vacateLocker() {
         return state.vacateLocker(this);
     }
+
     public String getId(){
         return LockerId;
     }
@@ -40,7 +41,6 @@ public class Locker {
         this.pkg=pkg;
         this.Code = code;
         isOccupied = (pkg != null);
-
     }
 
     public Package getPackage(String code) {

@@ -12,5 +12,5 @@ The system should support refilling ingredients to restore inventory levels.
 
 
 // from the requirements i can find that i have Beverage As An Interface Which will be implemented by the various beverages 
-// Similarly there will be various factories fror the beverages as well 
+// Similarly there will be various factories from the beverages as well 
 // Also The User Allowed To Customize Options For the Sugar And The Milk So That Would be Implemented By Strategy Pattern 

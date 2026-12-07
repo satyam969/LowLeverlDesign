@@ -21,4 +21,8 @@ public class Guest {
     public List<Reservation> getReservations(){
         return reservations;
     }
+    public String getName(){
+        return name;
+    }
 }
+

@@ -1,5 +1,6 @@
 package enums;
 
 public enum ReserveStatus {
-    PENDING,CONFIRMED,COMPLETED,CANCELLED
+    PENDING, CONFIRMED, CHECKED_IN, COMPLETED, CANCELLED
 }
+

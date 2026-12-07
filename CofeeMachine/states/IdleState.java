@@ -41,7 +41,7 @@ public class IdleState implements CofeeMachineState {
 
     @Override
     public void prepareBeverage(CofeeMachine context) {
-        Beverage beverage = context.getCurrentBeverage();
+        Beverage beverage = context.getSelectedBeverage();
 
         // Guard: no beverage selected yet
         if (beverage == null) {

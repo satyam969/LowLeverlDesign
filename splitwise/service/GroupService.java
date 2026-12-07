@@ -25,7 +25,6 @@ public class GroupService {
         String id = UUID.randomUUID().toString();
         Group g = new Group(id, name);
         members.forEach(g::addMember);
-
         repo.save(g);
         return id;
     }

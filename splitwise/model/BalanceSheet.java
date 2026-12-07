@@ -8,6 +8,8 @@ public class BalanceSheet{
     public double totalPaid=0.0;
     public double totalExpense=0.0;
 
+    // payment made by this user for every other user 
+
     public void addTotalPaid(double amount)
     {
         totalPaid+=amount;

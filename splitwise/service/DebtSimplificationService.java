@@ -24,6 +24,7 @@ public class DebtSimplificationService {
         }
 
         // Step 2: Separate creditors and debtors
+        // creditor ko chhiye debitor kon dena hai 
         PriorityQueue<User> creditors = new PriorityQueue<>((a, b) -> Double.compare(netBalances.get(b), netBalances.get(a)));
         PriorityQueue<User> debtors = new PriorityQueue<>((a, b) -> Double.compare(netBalances.get(a), netBalances.get(b)));
 

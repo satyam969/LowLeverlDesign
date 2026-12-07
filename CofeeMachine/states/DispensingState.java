@@ -18,7 +18,7 @@ public class DispensingState implements CofeeMachineState {
     public void selectBeverage(CofeeMachine context, Beverage toMake) {
         // Guard: must collect current beverage before ordering another
         System.out.println("[Dispensing] Please collect your '"
-                + context.getCurrentBeverage().getName()
+                + context.getSelectedBeverage().getName()
                 + "' before selecting a new beverage.");
     }
 
@@ -31,11 +31,11 @@ public class DispensingState implements CofeeMachineState {
     @Override
     public void dispatchBeverage(CofeeMachine context) {
         // ★ Core action: dispense the beverage and return to Idle
-        Beverage beverage = context.getCurrentBeverage();
+        Beverage beverage = context.getSelectedBeverage();
         beverage.dispense(); // calls the beverage's dispense() method (added to interface)
 
         // Clear the current beverage and return to Idle
-        context.setCurrentBeverage(null); // ADDED: reset after dispatch
+        context.selectBeverage(null); // ADDED: reset after dispatch
         context.setState(new IdleState());
         System.out.println("[System] Machine returned to Idle. Ready for next order.\n");
     }

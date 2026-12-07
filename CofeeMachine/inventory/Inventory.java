@@ -91,7 +91,7 @@ public class Inventory {
         // Notify if stock dropped below threshold
         if (capacity.containsKey(item)) {
             int cap = capacity.get(item);
-            if (newQty < LOW_THRESHOLD * cap) {
+            if (newQty < LOW_THRESHOLD * cap) { 
                 // CHANGED: pass ingredient context so observers know WHAT is low
                 notifyObservers(item, newQty, cap);
             }

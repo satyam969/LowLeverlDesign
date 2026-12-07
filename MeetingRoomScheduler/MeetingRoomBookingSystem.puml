@@ -1,0 +1,151 @@
+@startuml
+
+enum Amenity {
+    PROJECTOR,
+    WHITEBOARD,
+    VIDEO_CONFERENCING
+}
+
+enum BookingStatus {
+    CONFIRMED,
+    CANCELLED,
+    WAITLISTED
+}
+
+enum RecurrenceType {
+    NONE,
+    DAILY,
+    WEEKLY,
+    MONTHLY
+}
+
+class User {
+    - String userId
+    - String name
+    - String email
+    + User(userId: String, name: String, email: String)
+    + getUserId(): String
+    + getName(): String
+    + getEmail(): String
+}
+
+class TimeSlot {
+    - LocalDateTime start
+    - LocalDateTime end
+    + TimeSlot(start: LocalDateTime, end: LocalDateTime)
+    + getStart(): LocalDateTime
+    + getEnd(): LocalDateTime
+    + overlaps(other: TimeSlot): boolean
+}
+
+class RecurrenceRule {
+    - RecurrenceType type
+    - int occurrences
+    + RecurrenceRule(type: RecurrenceType, occurrences: int)
+    + getType(): RecurrenceType
+    + getOccurrences(): int
+    + generateSlots(baseSlot: TimeSlot): List<TimeSlot>
+}
+
+class Booking {
+    - String bookingId
+    - User organizer
+    - MeetingRoom room
+    - TimeSlot slot
+    - BookingStatus status
+    - boolean recurring
+    + Booking(organizer: User, room: MeetingRoom, slot: TimeSlot, recurring: boolean)
+    + getBookingId(): String
+    + getOrganizer(): User
+    + getRoom(): MeetingRoom
+    + getSlot(): TimeSlot
+    + setSlot(slot: TimeSlot)
+    + getStatus(): BookingStatus
+    + setStatus(status: BookingStatus)
+    + isRecurring(): boolean
+}
+
+class WaitlistRequest {
+    - User user
+    - TimeSlot slot
+    + WaitlistRequest(user: User, slot: TimeSlot)
+    + getUser(): User
+    + getSlot(): TimeSlot
+}
+
+class MeetingRoom {
+    - String roomId
+    - int capacity
+    - Set<Amenity> amenities
+    - RoomCalendar calendar
+    + MeetingRoom(roomId: String, capacity: int, amenities: Set<Amenity>)
+    + getRoomId(): String
+    + getCapacity(): int
+    + getAmenities(): Set<Amenity>
+    + getCalendar(): RoomCalendar
+    + supports(minCapacity: int, requiredAmenities: Set<Amenity>): boolean
+}
+
+class RoomCalendar {
+    - List<Booking> scheduledBookings
+    - Queue<WaitlistRequest> waitlist
+    - ReadWriteLock lock
+    + canSchedule(slot: TimeSlot): boolean
+    + addBooking(booking: Booking): boolean
+    + cancelBooking(booking: Booking): boolean
+    + modifyBooking(booking: Booking, newSlot: TimeSlot): boolean
+    + addToWaitlist(request: WaitlistRequest)
+    + processWaitlist(): WaitlistRequest
+    + getScheduledBookings(): List<Booking>
+}
+
+class MeetingRoomManager {
+    - Map<String, MeetingRoom> rooms
+    + addMeetingRoom(room: MeetingRoom)
+    + getMeetingRoom(roomId: String): MeetingRoom
+    + getAllMeetingRooms(): List<MeetingRoom>
+}
+
+class NotificationService {
+    + notifyConfirmed(booking: Booking)
+    + notifyCancelled(booking: Booking)
+    + notifyReminder(booking: Booking)
+    + notifyWaitlisted(user: User, room: MeetingRoom, slot: TimeSlot)
+    + notifyWaitlistAvailable(user: User, room: MeetingRoom, slot: TimeSlot)
+    + sendReminderIfDue(booking: Booking, now: LocalDateTime)
+}
+
+class MeetingSchedulerService {
+    - MeetingRoomManager roomManager
+    - NotificationService notificationService
+    - Map<String, Booking> bookingIndex
+    + MeetingSchedulerService(roomManager: MeetingRoomManager, notificationService: NotificationService)
+    + searchAvailableRooms(start: LocalDateTime, end: LocalDateTime, minCapacity: int, requiredAmenities: Set<Amenity>): List<MeetingRoom>
+    + createBooking(roomId: String, organizer: User, start: LocalDateTime, end: LocalDateTime): Booking
+    + createRecurringBooking(roomId: String, organizer: User, start: LocalDateTime, end: LocalDateTime, rule: RecurrenceRule): List<Booking>
+    + cancelBooking(bookingId: String): boolean
+    + modifyBooking(bookingId: String, newStart: LocalDateTime, newEnd: LocalDateTime): boolean
+    + addToWaitlist(roomId: String, user: User, start: LocalDateTime, end: LocalDateTime)
+    + sendReminders(now: LocalDateTime)
+}
+
+' Relationships
+MeetingRoom --> RoomCalendar : has a
+MeetingRoomManager "1" --> "*" MeetingRoom : manages
+Booking --> User : organized by
+Booking --> MeetingRoom : reserves
+Booking --> TimeSlot : for
+Booking --> BookingStatus : has
+Booking --> RecurrenceRule : if recurring
+RoomCalendar "1" --> "*" Booking : schedules
+RoomCalendar "1" --> "*" WaitlistRequest : manages
+WaitlistRequest --> User : from
+WaitlistRequest --> TimeSlot : for
+MeetingSchedulerService --> MeetingRoomManager : uses
+MeetingSchedulerService --> NotificationService : uses
+MeetingSchedulerService --> Booking : manages
+RecurrenceRule --> RecurrenceType : has
+TimeSlot <--> LocalDateTime : uses
+MeetingRoom --> Amenity : has
+
+@enduml

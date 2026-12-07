@@ -19,7 +19,7 @@ public class PreparingState implements CofeeMachineState {
     public void selectBeverage(CofeeMachine context, Beverage toMake) {
         // Guard: cannot accept a new order while preparing
         System.out.println("[Preparing] Machine is busy preparing '"
-                + context.getCurrentBeverage().getName()
+                + context.getSelectedBeverage().getName()
                 + "'. Please wait.");
     }
 
